@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!--
+  Formulário de cotação para o fornecedor (Cotação de Compras - Fibra Forte).
+  Página estática: os itens chegam no #fragmento do link (não passam por servidor) e a resposta
+  volta como mensagem de WhatsApp para o comprador, no mesmo formato que o dash lê em "Colar resposta".
+  Publique este arquivo (fornecedor.html, gerado pelo montar.py) em qualquer hospedagem estática https.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cotação de compra</title>
+<style>
+:root{--azul:#0068B5;--azul-esc:#004B83;--verde:#3AAA35;--bd:#D5DCE3;--t1:#1D2939;--t2:#4A5565;--t3:#7A8494;--bg:#F2F5F8;--neg:#C62D47}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t1);font-size:15px}
+header{background:#fff;border-bottom:3px solid var(--azul);padding:12px 16px;display:flex;align-items:center;gap:12px}
+header img{height:36px}
+header h1{margin:0;font-size:18px;color:var(--azul-esc)}
+header small{display:block;color:var(--t3);font-size:12px}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:8px;margin:0 0 14px;overflow:hidden}
+.card h2{margin:0;padding:10px 14px;font-size:15px;background:var(--azul);color:#fff}
+.info{padding:10px 14px;color:var(--t2);font-size:14px;line-height:1.5}
+.item{display:grid;grid-template-columns:1fr 130px;gap:6px 12px;padding:10px 14px;border-top:1px solid var(--bd);align-items:center}
+.item b{font-size:14px}
+.item small{display:block;color:var(--t3)}
+.item .tot{grid-column:1/-1;text-align:right;font-size:12px;color:var(--t3)}
+label{display:block;font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.3px;margin:0 0 4px}
+input,textarea{width:100%;height:40px;padding:0 10px;border:1px solid var(--bd);border-radius:6px;font:inherit;color:var(--t1);background:#fff}
+input.preco{text-align:right;font-weight:700}
+input:focus,textarea:focus{outline:2px solid var(--azul);border-color:var(--azul)}
+textarea{height:auto;min-height:70px;padding:8px 10px;resize:vertical}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px}
+.campos .l2{grid-column:1/-1}
+.total{display:flex;justify-content:space-between;padding:12px 14px;border-top:2px solid var(--azul);font-weight:700;font-size:16px}
+.acoes{display:flex;flex-direction:column;gap:8px}
+button{height:48px;border:0;border-radius:8px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.wa{background:#25D366;color:#fff}
+.wa:hover{background:#1DA851}
+.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+.msg{padding:10px 14px;border-radius:6px;margin:0 0 12px;display:none}
+.msg.ok{display:block;background:#E2F2DD;color:#157A00}
+.msg.err{display:block;background:#FBE4E9;color:#A3213C}
+@media(max-width:560px){.campos{grid-template-columns:1fr}.item{grid-template-columns:1fr 110px}}
+</style>
+</head>
+<body>
+<header>
+  <img alt="Fibra Forte" src="data:image/jpeg;base64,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">
+  <div><h1 id="titulo">Cotação de compra</h1><small id="sub"></small></div>
+</header>
+<main>
+  <div class="msg" id="msg"></div>
+  <div id="conteudo" hidden>
+    <div class="card">
+      <h2>Itens</h2>
+      <div class="info" id="intro"></div>
+      <div id="itens"></div>
+      <div class="total"><span>Total dos itens</span><span id="total">R$ 0,00</span></div>
+    </div>
+    <div class="card">
+      <h2>Condições da proposta</h2>
+      <div class="campos">
+        <div><label for="prazo">Prazo de entrega (dias)</label><input id="prazo" inputmode="numeric" autocomplete="off"></div>
+        <div><label for="validade">Validade da proposta (dias)</label><input id="validade" inputmode="numeric" autocomplete="off"></div>
+        <div><label for="cond">Condição de pagamento</label><input id="cond" placeholder="ex.: 30/60 dias, à vista" autocomplete="off"></div>
+        <div><label for="frete">Frete R$ (0 se incluso)</label><input id="frete" inputmode="decimal" autocomplete="off"></div>
+        <div class="l2"><label for="obs">Observação</label><textarea id="obs" maxlength="250"></textarea></div>
+      </div>
+    </div>
+    <div class="acoes">
+      <button type="button" class="wa" id="btnEnviar">Enviar resposta pelo WhatsApp</button>
+      <button type="button" class="sec" id="btnCopiar">Copiar resposta</button>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var D = null, CHAVE = '';
+  function el(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var FMT = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  function moeda(v) { return FMT.format(v || 0); }
+  function qtdTxt(v) { return Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 4 }); }
+  function numBr(s) {
+    var t = String(s || '').replace(/R\$|\s/g, '');
+    if (!t) return null;
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    var n = Number(t);
+    return isNaN(n) || n < 0 ? null : n;
+  }
+  function precoTxt(n) { return n == null ? '' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }); }
+  function msg(t, ok) { var m = el('msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  function lerLink() {
+    var m = /[#&]d=([A-Za-z0-9_\-]+)/.exec(location.hash);
+    if (!m) return null;
+    try {
+      var b = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var d = JSON.parse(decodeURIComponent(escape(atob(b))));
+      return d && d.c && d.f && Array.isArray(d.i) ? d : null;
+    } catch (e) { return null; }
+  }
+  // Mesmo formato do dash (textoCotacao/lerResposta): "n) [cod] descrição - qtd un - R$ preço" e "Rótulo: valor".
+  function montarResposta() {
+    var l = ['*Resposta da cotação nº ' + D.c + ' - ' + D.n + '*', ''];
+    D.i.forEach(function (it, i) {
+      var p = numBr(el('p' + i).value);
+      l.push((i + 1) + ') [' + it[0] + '] ' + it[1] + ' - ' + qtdTxt(it[2]) + ' ' + it[3] + ' - R$ ' + (p == null ? '' : precoTxt(p)));
+    });
+    l.push('', 'Prazo de entrega (dias): ' + el('prazo').value.trim(), 'Condição de pagamento: ' + el('cond').value.trim(),
+      'Frete (R$, 0 se incluso): ' + el('frete').value.trim(), 'Validade da proposta (dias): ' + el('validade').value.trim(),
+      'Observação: ' + el('obs').value.replace(/\s+/g, ' ').trim(), '', 'Ref: COT' + D.c + '-F' + D.f);
+    return l.join('\n');
+  }
+  function totalizar() {
+    var t = 0;
+    D.i.forEach(function (it, i) {
+      var p = numBr(el('p' + i).value);
+      el('p' + i).style.borderColor = el('p' + i).value.trim() && p == null ? 'var(--neg)' : '';
+      el('t' + i).textContent = p ? 'Total: ' + moeda(p * it[2]) : '';
+      t += (p || 0) * it[2];
+    });
+    el('total').textContent = moeda(t);
+    salvarRascunho();
+  }
+  function salvarRascunho() {
+    try {
+      var r = { p: D.i.map(function (x, i) { return el('p' + i).value; }) };
+      ['prazo', 'validade', 'cond', 'frete', 'obs'].forEach(function (k) { r[k] = el(k).value; });
+      localStorage.setItem(CHAVE, JSON.stringify(r));
+    } catch (e) { }
+  }
+  function lerRascunho() {
+    try {
+      var r = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (!r) return;
+      (r.p || []).forEach(function (v, i) { if (el('p' + i)) el('p' + i).value = v; });
+      ['prazo', 'validade', 'cond', 'frete', 'obs'].forEach(function (k) { if (r[k] != null) el(k).value = r[k]; });
+    } catch (e) { }
+  }
+  function validar() {
+    var algum = D.i.some(function (x, i) { return numBr(el('p' + i).value) > 0; });
+    var invalido = D.i.some(function (x, i) { return el('p' + i).value.trim() && numBr(el('p' + i).value) == null; });
+    if (invalido) { msg('Há preço com formato inválido (use por exemplo 12,50).', false); return false; }
+    if (!algum) { msg('Informe o preço de pelo menos um item.', false); return false; }
+    return true;
+  }
+  function copiar(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch (e) { } document.body.removeChild(a);
+    return Promise.resolve();
+  }
+  function iniciar() {
+    D = lerLink();
+    if (!D) { msg('Link de cotação inválido ou incompleto. Peça um novo link ao comprador.', false); return; }
+    CHAVE = 'cotacaoFornecedor.' + D.c + '.' + D.f;
+    document.title = 'Cotação ' + D.c + ' - ' + (D.e || '');
+    el('titulo').textContent = 'Cotação de compra nº ' + D.c;
+    el('sub').textContent = (D.e || '') + (D.a ? ' · responder até ' + D.a : '');
+    el('intro').innerHTML = 'Olá, <b>' + esc(D.n) + '</b>! Informe o <b>preço unitário</b> de cada item (deixe em branco o que não fornece) e as condições. ' +
+      'No fim, toque em <b>Enviar resposta pelo WhatsApp</b>.';
+    el('itens').innerHTML = D.i.map(function (it, i) {
+      return '<div class="item"><div><b>' + esc(it[1]) + '</b><small>Cód. ' + esc(it[0]) + ' · ' + esc(qtdTxt(it[2]) + ' ' + it[3]) + '</small></div>' +
+        '<div><label for="p' + i + '">Preço unit. R$</label><input class="preco" id="p' + i + '" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>' +
+        '<div class="tot" id="t' + i + '"></div></div>';
+    }).join('');
+    lerRascunho();
+    document.addEventListener('input', totalizar);
+    el('btnEnviar').hidden = !D.w;
+    el('btnEnviar').addEventListener('click', function () {
+      if (!validar()) return;
+      var w = window.open('https://wa.me/' + D.w + '?text=' + encodeURIComponent(montarResposta()), '_blank');
+      if (!w) location.href = 'https://wa.me/' + D.w + '?text=' + encodeURIComponent(montarResposta());
+      msg('Abrimos o WhatsApp com a sua resposta: é só tocar em enviar. Obrigado!', true);
+    });
+    el('btnCopiar').addEventListener('click', function () {
+      if (!validar()) return;
+      copiar(montarResposta()).then(function () { msg('Resposta copiada: cole na conversa do WhatsApp com o comprador.', true); });
+    });
+    el('conteudo').hidden = false;
+    totalizar();
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>
