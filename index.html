@@ -95,8 +95,9 @@ button{height:48px;border:0;border-radius:8px;font:inherit;font-weight:700;font-
   }
   function precoTxt(n) { return n == null ? '' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }); }
   function msg(t, ok) { var m = el('msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
-  function lerLink() {
-    var m = /[#&]d=([A-Za-z0-9_\-]+)/.exec(location.hash);
+  // hash = parte depois do # do link (no Apps Script vem sem o #, por google.script.url)
+  function lerLink(hash) {
+    var m = /(?:^|[#&])d=([A-Za-z0-9_\-]+)/.exec(hash || '');
     if (!m) return null;
     try {
       var b = m[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -155,8 +156,8 @@ button{height:48px;border:0;border-radius:8px;font:inherit;font-weight:700;font-
     try { document.execCommand('copy'); } catch (e) { } document.body.removeChild(a);
     return Promise.resolve();
   }
-  function iniciar() {
-    D = lerLink();
+  function iniciar(hash) {
+    D = lerLink(hash);
     if (!D) { msg('Link de cotação inválido ou incompleto. Peça um novo link ao comprador.', false); return; }
     CHAVE = 'cotacaoFornecedor.' + D.c + '.' + D.f;
     document.title = 'Cotação ' + D.c + ' - ' + (D.e || '');
@@ -174,8 +175,9 @@ button{height:48px;border:0;border-radius:8px;font:inherit;font-weight:700;font-
     el('btnEnviar').hidden = !D.w;
     el('btnEnviar').addEventListener('click', function () {
       if (!validar()) return;
-      var w = window.open('https://wa.me/' + D.w + '?text=' + encodeURIComponent(montarResposta()), '_blank');
-      if (!w) location.href = 'https://wa.me/' + D.w + '?text=' + encodeURIComponent(montarResposta());
+      var url = 'https://wa.me/' + D.w + '?text=' + encodeURIComponent(montarResposta());
+      var w = window.open(url, '_blank');
+      if (!w) { try { window.top.location.href = url; } catch (e) { location.href = url; } }   // no Apps Script a página roda num quadro: sai pelo topo
       msg('Abrimos o WhatsApp com a sua resposta: é só tocar em enviar. Obrigado!', true);
     });
     el('btnCopiar').addEventListener('click', function () {
@@ -185,7 +187,9 @@ button{height:48px;border:0;border-radius:8px;font:inherit;font-weight:700;font-
     el('conteudo').hidden = false;
     totalizar();
   }
-  iniciar();
+  // Publicado no Google Apps Script a página roda num quadro e não enxerga o # do link: o Google entrega por google.script.url.
+  if (window.google && google.script && google.script.url) google.script.url.getLocation(function (l) { iniciar(l.hash); });
+  else iniciar(location.hash);
 })();
 </script>
 </body>
